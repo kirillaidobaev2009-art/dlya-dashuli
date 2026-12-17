@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Для Дашули ❤️</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #4a154b;
+            box-sizing: border-box;
+            transition: background 0.8s ease;
+        }
+        body.white-theme {
+            background: #ffffff;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 25px;
+            padding: 40px 25px 30px;
+            max-width: 400px;
+            width: 100%;
+            box-shadow: 0 10px 35px rgba(255, 105, 135, 0.25);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #ffe4ec;
+            transition: box-shadow 0.8s ease;
+        }
+        body.white-theme .card {
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            border: 1px solid #f0f0f0;
+        }
+        .sound-toggle {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #fff0f5;
+            border: 1px solid #ff80ab;
+            color: #d81b60;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            padding: 0;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: none;
+            cursor: pointer;
+        }
+        h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #d81b60;
+        }
+        p {
+            font-size: 16px;
+            line-height: 1.5;
+        }
+        .love-box {
+            background: #fff0f5;
+            border: 2px dashed #ff80ab;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            min-height: 65px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 500;
+            font-size: 17px;
+            color: #ad1457;
+            transition: transform 0.2s;
+        }
+        button.main-btn, button.secondary-btn, button.quiz-option {
+            background: linear-gradient(45deg, #ff4081, #ff80ab);
+            color: white;
+            border: none;
+            padding: 13px 24px;
+            font-size: 16px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(255, 64, 129, 0.35);
+            transition: transform 0.1s, box-shadow 0.2s;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+        button:active {
+            transform: scale(0.96);
+        }
+        button.secondary-btn {
+            background: #fff;
+            color: #d81b60;
+            border: 2px solid #ff80ab;
+            box-shadow: none;
+        }
+        button.quiz-option {
+            background: #fce4ec;
+            color: #880e4f;
+            box-shadow: none;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        button.quiz-option:hover {
+            background: #f8bbd0;
+        }
+        .hidden {
+            display: none;
+        }
+        .heart {
+            position: fixed;
+            font-size: 24px;
+            animation: floatUp 2s ease-out forwards;
+            pointer-events: none;
+            z-index: 1000;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-150px) scale(1.5); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <button class="sound-toggle" id="sound-btn" onclick="toggleSound()" title="Включить/выключить звук">🔊</button>
+
+    <!-- Экран 1: Приветствие и генератор слов любви -->
+    <div id="main-screen">
+        <h1>Привет, Дашуля! ❤️</h1>
+        <p>Твой Кирюша сделал эту открытку специально для тебя. Нажимай на кнопку ниже, чтобы узнать, как сильно я тебя люблю:</p>
+
+        <div class="love-box" id="love-text">
+            Нажми на кнопку ✨
+        </div>
+
+        <button class="main-btn" onclick="showLove()">Получить порцию любви 💖</button>
+        <button class="secondary-btn" onclick="startQuiz()">Пройти мини-тест о нас 💌</button>
+    </div>
+
+    <!-- Экран 2: Викторина -->
+    <div id="quiz-screen" class="hidden">
+        <h1 id="quiz-title">Вопрос 1 из 4</h1>
+        <p id="quiz-question">Текст вопроса</p>
+        <div id="quiz-options"></div>
+        <p id="quiz-feedback" style="font-weight: bold; color: #d81b60; min-height: 24px; margin-top: 10px;"></p>
+    </div>
+
+    <!-- Экран 3: Финал -->
+    <div id="final-screen" class="hidden">
+        <h1>Дашуля, ты прошла тест! 🎉</h1>
+        <p><b>14 ноября</b> — лучший день, потому что мы стали вместе.</p>
+        <p>Спасибо, что ты есть у своего Кирюши. Безумно тебя люблю! ❤️</p>
+        <button class="main-btn" onclick="resetCard()">Вернуться к комплиментам ✨</button>
+    </div>
+</div>
+
+<script>
+    // --- Генератор звуков (Web Audio API) ---
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function initAudio() {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+    }
+
+    function playTone(freq, type, duration, delay = 0, volume = 0.15) {
+        if (!soundEnabled) return;
+        initAudio();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(volume, audioCtx.currentTime + delay + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + delay + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+    }
+
+    const sounds = {
+        click: () => {
+            playTone(600, 'sine', 0.12, 0, 0.1);
+        },
+        love: () => {
+            // Нежный перезвон колокольчика
+            playTone(587.33, 'sine', 0.35, 0, 0.12);    // D5
+            playTone(880.00, 'sine', 0.45, 0.08, 0.12); // A5
+            playTone(1174.66, 'sine', 0.6, 0.16, 0.1);  // D6
+        },
+        correct: () => {
+            // Радостный аккорд
+            playTone(523.25, 'triangle', 0.2, 0, 0.14);   // C5
+            playTone(659.25, 'triangle', 0.2, 0.1, 0.14); // E5
+            playTone(783.99, 'triangle', 0.35, 0.2, 0.14);// G5
+        },
+        wrong: () => {
+            // Мягкий шутливый "буп"
+            playTone(260, 'sine', 0.18, 0, 0.15);
+            playTone(210, 'sine', 0.25, 0.12, 0.15);
+        },
+        win: () => {
+            // Праздничная фанфара
+            playTone(523.25, 'triangle', 0.2, 0, 0.15);    // C5
+            playTone(659.25, 'triangle', 0.2, 0.12, 0.15); // E5
+            playTone(783.99, 'triangle', 0.2, 0.24, 0.15); // G5
+            playTone(1046.50, 'triangle', 0.6, 0.36, 0.18);// C6
+        }
+    };
+
+    function toggleSound() {
+        soundEnabled = !soundEnabled;
+        document.getElementById('sound-btn').innerText = soundEnabled ? '🔊' : '🔇';
+        if (soundEnabled) sounds.click();
+    }
+
+    // --- Контент открытки ---
+    const compliments = [
+        "Дашуля, ты самая красивая девушка на свете 😍",
+        "Рядом с тобой твой Кирюша чувствует себя самым счастливым ✨",
+        "Обожаю твою улыбку, Дашуля, она делает любой мой день лучше ☀️",
+        "С 14 ноября моя жизнь стала в тысячу раз ярче ❤️",
+        "Ты невероятно милая, добрая и самая лучшая 🥰",
+        "Кирюша готов обнимать тебя вечно 🤗",
+        "Дашуля — моё главное вдохновение и моя радость 💖",
+        "Люблю в тебе абсолютно всё: от голоса до взгляда 💕",
+        "Даже когда мы не рядом, я постоянно думаю о тебе, Дашуля 💭",
+        "Ты моё самое любимое чудо 🌸"
+    ];
+
+    const questions = [
+        {
+            q: "Самый главный вопрос: когда мы начали встречаться?",
+            options: ["14 октября", "14 ноября", "1 декабря", "31 октября"],
+            correct: 1,
+            successMsg: "Верно! 14 ноября — наш день ❤️"
+        },
+        {
+            q: "Дашуля, выбери цвет фона для этой открытки (какой любишь больше всего?):",
+            options: ["Оставить розовый 🌸", "Белый (мой любимый) 🤍", "Сделать черным 🖤"],
+            correct: 1,
+            action: "makeWhite",
+            successMsg: "Я знал, что ты выберешь белый! Сделал для тебя 🤍✨"
+        },
+        {
+            q: "Кто из нас двоих самый милый?",
+            options: ["Конечно Дашуля!", "Кирюша (но это не точно)", "Мы оба, но Дашуля чуточку больше"],
+            correct: 0,
+            successMsg: "Именно так, без вариантов! 😍"
+        },
+        {
+            q: "Как сильно Кирюша тебя любит?",
+            options: ["Очень сильно", "Безумно сильно", "Больше, чем можно представить ❤️"],
+            correct: 2,
+            successMsg: "В точку! Бесконечно люблю тебя, Дашуля 💕"
+        }
+    ];
+
+    let currentQuestion = 0;
+
+    function showLove() {
+        sounds.love();
+        const box = document.getElementById('love-text');
+        const randomIndex = Math.floor(Math.random() * compliments.length);
+        box.innerText = compliments[randomIndex];
+
+        box.style.transform = "scale(1.05)";
+        setTimeout(() => box.style.transform = "scale(1)", 150);
+        createHearts();
+    }
+
+    function createHearts() {
+        for (let i = 0; i < 6; i++) {
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.innerText = ['❤️', '💖', '🤍', '✨'][Math.floor(Math.random() * 4)];
+            heart.style.left = Math.random() * 80 + 10 + 'vw';
+            heart.style.top = Math.random() * 40 + 40 + 'vh';
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 2000);
+        }
+    }
+
+    function startQuiz() {
+        sounds.click();
+        document.getElementById('main-screen').classList.add('hidden');
+        document.getElementById('quiz-screen').classList.remove('hidden');
+        currentQuestion = 0;
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        const qData = questions[currentQuestion];
+        document.getElementById('quiz-title').innerText = `Вопрос ${currentQuestion + 1} из ${questions.length}`;
+        document.getElementById('quiz-question').innerText = qData.q;
+        document.getElementById('quiz-feedback').innerText = "";
+        const optionsDiv = document.getElementById('quiz-options');
+        optionsDiv.innerHTML = "";
+        qData.options.forEach((opt, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'quiz-option';
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(index);
+            optionsDiv.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selectedIndex) {
+        const qData = questions[currentQuestion];
+        const feedback = document.getElementById('quiz-feedback');
+
+        if (selectedIndex === qData.correct) {
+            if (qData.action === "makeWhite") {
+                document.body.classList.add('white-theme');
+            }
+            feedback.innerText = qData.successMsg;
+            createHearts();
+
+            if (currentQuestion + 1 < questions.length) {
+                sounds.correct();
+            } else {
+                sounds.win();
+            }
+
+            setTimeout(() => {
+                currentQuestion++;
+                if (currentQuestion < questions.length) {
+                    loadQuestion();
+                } else {
+                    document.getElementById('quiz-screen').classList.add('hidden');
+                    document.getElementById('final-screen').classList.remove('hidden');
+                }
+            }, 1400);
+        } else {
+            sounds.wrong();
+            if (qData.action === "makeWhite") {
+                feedback.innerText = "Точно не белый? Попробуй нажать на белый 🤍😉";
+            } else {
+                feedback.innerText = "Неа, Дашуля, попробуй еще раз 😜";
+            }
+        }
+    }
+
+    function resetCard() {
+        sounds.click();
+        document.getElementById('final-screen').classList.add('hidden');
+        document.getElementById('main-screen').classList.remove('hidden');
+    }
+</script>
+</body>
+</html>
